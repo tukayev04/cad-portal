@@ -1,0 +1,6 @@
+<%- include('partials/head') %>
+<h1><%= model.title %></h1>
+<%- include('partials/preview', { model }) %>
+<p><mark><%= model.format.toUpperCase() %></mark> · <%= model.category %> · автор <%= model.author %> · <%- include('partials/price', { price: model.price }) %></p>
+<p><%= model.description || 'Описание не добавлено.' %></p>
+<%- include('partials/foot') %>

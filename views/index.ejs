@@ -1,4 +1,51 @@
 <%- include('partials/head') %>
-<h1>Hello</h1>
-<p>CAD-каталог скоро будет здесь.</p>
+<h1>Каталог моделей</h1>
+
+<form method="get" action="/" class="filters">
+  <input type="search" name="q" value="<%= filters.q %>" placeholder="Название" aria-label="Поиск по названию">
+  <select name="category" aria-label="Категория">
+    <option value="">Все категории</option>
+    <% for (const c of categories) { %>
+      <option value="<%= c.slug %>" <%= filters.category === c.slug ? 'selected' : '' %>><%= c.name %></option>
+    <% } %>
+  </select>
+  <select name="format" aria-label="Формат">
+    <option value="">Все форматы</option>
+    <% for (const f of formats) { %>
+      <option value="<%= f %>" <%= filters.format === f ? 'selected' : '' %>><%= f.toUpperCase() %></option>
+    <% } %>
+  </select>
+  <label><input type="checkbox" name="free" value="1" <%= filters.free ? 'checked' : '' %>> Только бесплатные</label>
+  <button>Найти</button>
+</form>
+
+<p><small>Найдено: <%= total %></small></p>
+
+<% if (!items.length) { %>
+  <p>Ничего не найдено. <a href="/">Сбросить фильтры</a></p>
+<% } else { %>
+  <div class="cards">
+    <% for (const model of items) { %>
+      <a class="card" href="/models/<%= model.id %>">
+        <article>
+          <%- include('partials/preview', { model }) %>
+          <strong><%= model.title %></strong>
+          <small><%= model.category %></small>
+          <div class="meta">
+            <mark><%= model.format.toUpperCase() %></mark>
+            <span><%- include('partials/price', { price: model.price }) %></span>
+          </div>
+        </article>
+      </a>
+    <% } %>
+  </div>
+<% } %>
+
+<% if (pages > 1) { %>
+  <nav aria-label="Страницы">
+    <ul><li><% if (page > 1) { %><a href="<%= pageUrl(page - 1) %>">← Назад</a><% } %></li></ul>
+    <ul><li><%= page %> из <%= pages %></li></ul>
+    <ul><li><% if (page < pages) { %><a href="<%= pageUrl(page + 1) %>">Дальше →</a><% } %></li></ul>
+  </nav>
+<% } %>
 <%- include('partials/foot') %>

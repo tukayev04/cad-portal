@@ -1,7 +1,7 @@
 const path = require('node:path');
 const express = require('express');
 const cookieSession = require('cookie-session');
-const indexRouter = require('./routes');
+const catalogRouter = require('./routes');
 const healthRouter = require('./routes/health');
 const authRouter = require('./routes/auth');
 const { loadUser } = require('./routes/middleware');
@@ -32,7 +32,7 @@ function createApp(db, { sessionSecret }) {
   }));
   app.use(loadUser(db));
 
-  app.use('/', indexRouter);
+  app.use('/', catalogRouter(db));
   app.use('/', authRouter(db));
 
   app.use((req, res) => {

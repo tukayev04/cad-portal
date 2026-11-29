@@ -1,0 +1,7 @@
+<div class="preview">
+  <% if (model.preview_path) { %>
+    <img src="/previews/<%= model.preview_path.split('/').pop() %>" alt="<%= model.title %>" loading="lazy">
+  <% } else { %>
+    <span><%= model.format.toUpperCase() %></span>
+  <% } %>
+</div>
