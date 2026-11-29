@@ -1,0 +1,18 @@
+# Деплой на Render (Blueprint). Бесплатный диск временный: после перезапуска данные создаются заново.
+services:
+  - type: web
+    name: cad-portal
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm run start:prod
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DEMO_PASSWORD
+        sync: false # значение задаётся в панели Render
