@@ -3,7 +3,9 @@ name: db-schema
 description: Use when creating or changing database tables, migrations, seeds or SQL queries.
 ---
 
-Объясняй решения одной строкой рядом с кодом.
+Проектируй самую простую схему, которая решает задачу.
+Каждое неочевидное решение (тип поля, индекс, `ON DELETE`, транзакция) поясняй
+комментарием в одну строку рядом с кодом: что сделано и зачем.
 
 1. Новая миграция = новый файл `db/migrations/NNN_name.sql`, старые не править.
 2. У каждой таблицы: `id INTEGER PRIMARY KEY`, `created_at TEXT DEFAULT CURRENT_TIMESTAMP`.
