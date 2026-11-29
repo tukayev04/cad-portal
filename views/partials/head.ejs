@@ -14,7 +14,7 @@
       <ul>
         <% if (user) { %>
           <li><a href="/upload">Загрузить</a></li>
-          <li><%= user.username %> · <%= user.points %> б.</li>
+          <li><a href="/points"><%= user.username %> · <%= user.points %> б.</a></li>
           <li><form method="post" action="/logout" class="inline"><button class="secondary outline">Выйти</button></form></li>
         <% } else { %>
           <li><a href="/login">Вход</a></li>

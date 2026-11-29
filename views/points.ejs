@@ -1,0 +1,23 @@
+<%- include('partials/head') %>
+<h1>Мои баллы: <%= user.points %></h1>
+<% if (!rows.length) { %>
+  <p>Операций пока нет.</p>
+<% } else { %>
+  <div class="overflow-auto">
+    <table>
+      <thead><tr><th>Дата (UTC)</th><th>Операция</th><th>Модель</th><th>Баллы</th></tr></thead>
+      <tbody>
+        <% const names = { signup: 'Стартовые баллы', download: 'Покупка', reward: 'Начисление автору' }; %>
+        <% for (const row of rows) { %>
+          <tr>
+            <td><%= row.created_at %></td>
+            <td><%= names[row.reason] %></td>
+            <td><% if (row.model_id) { %><a href="/models/<%= row.model_id %>"><%= row.title %></a><% } else { %>—<% } %></td>
+            <td><%= row.amount > 0 ? '+' + row.amount : row.amount %></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+<%- include('partials/foot') %>

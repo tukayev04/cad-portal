@@ -5,6 +5,7 @@ const catalogRouter = require('./routes');
 const healthRouter = require('./routes/health');
 const authRouter = require('./routes/auth');
 const uploadRouter = require('./routes/upload');
+const pointsRouter = require('./routes/points');
 const { loadUser } = require('./routes/middleware');
 
 const root = path.join(__dirname, '..');
@@ -42,6 +43,7 @@ function createApp(db, { sessionSecret, uploadsDir = path.join(root, 'uploads') 
   app.use('/', catalogRouter(db, uploadsDir));
   app.use('/', authRouter(db));
   app.use('/', uploadRouter(db, uploadsDir));
+  app.use('/', pointsRouter(db, uploadsDir));
 
   app.use((req, res) => {
     res.status(404).render('error', { title: 'Не найдено', message: 'Такой страницы нет.' });

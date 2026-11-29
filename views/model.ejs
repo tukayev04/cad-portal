@@ -10,4 +10,16 @@
 <% } %>
 <p><mark><%= model.format.toUpperCase() %></mark> · <%= model.category %> · автор <%= model.author %> · <%- include('partials/price', { price: model.price }) %></p>
 <p><%= model.description || 'Описание не добавлено.' %></p>
+
+<% if (canView) { %>
+  <a href="/models/<%= model.id %>/download" role="button">Скачать</a>
+<% } else if (!user) { %>
+  <p><a href="/login">Войдите</a>, чтобы купить модель за <%= model.price %> б.</p>
+<% } else if (user.points < model.price) { %>
+  <p class="error">Не хватает баллов: нужно <%= model.price %>, у вас <%= user.points %>.</p>
+<% } else { %>
+  <form method="post" action="/models/<%= model.id %>/buy">
+    <button class="inline">Купить за <%= model.price %> б.</button>
+  </form>
+<% } %>
 <%- include('partials/foot') %>
