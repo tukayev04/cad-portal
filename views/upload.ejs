@@ -1,0 +1,23 @@
+<%- include('partials/head') %>
+<article class="narrow">
+  <h1>Загрузка модели</h1>
+  <% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
+  <form method="post" action="/upload" enctype="multipart/form-data">
+    <label>Название <input name="title" value="<%= values.title || '' %>" minlength="3" maxlength="100" required></label>
+    <label>Описание <textarea name="description" maxlength="2000"><%= values.description || '' %></textarea></label>
+    <label>Категория
+      <select name="category_id" required>
+        <% for (const c of categories) { %>
+          <option value="<%= c.id %>" <%= Number(values.category_id) === c.id ? 'selected' : '' %>><%= c.name %></option>
+        <% } %>
+      </select>
+    </label>
+    <label>Цена в баллах (0 — бесплатно)
+      <input type="number" name="price" min="0" max="<%= maxPrice %>" value="<%= values.price || 0 %>">
+    </label>
+    <label>Файл STL, OBJ или STEP, до 50 МБ <input type="file" name="model" accept=".stl,.obj,.step,.stp" required></label>
+    <label>Картинка-превью, необязательно <input type="file" name="preview" accept="image/png,image/jpeg,image/webp"></label>
+    <button>Опубликовать</button>
+  </form>
+</article>
+<%- include('partials/foot') %>

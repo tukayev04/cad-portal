@@ -13,6 +13,7 @@
       <ul><li><a href="/"><strong>CAD-каталог</strong></a></li></ul>
       <ul>
         <% if (user) { %>
+          <li><a href="/upload">Загрузить</a></li>
           <li><%= user.username %> · <%= user.points %> б.</li>
           <li><form method="post" action="/logout" class="inline"><button class="secondary outline">Выйти</button></form></li>
         <% } else { %>

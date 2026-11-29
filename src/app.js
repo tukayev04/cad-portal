@@ -4,11 +4,12 @@ const cookieSession = require('cookie-session');
 const catalogRouter = require('./routes');
 const healthRouter = require('./routes/health');
 const authRouter = require('./routes/auth');
+const uploadRouter = require('./routes/upload');
 const { loadUser } = require('./routes/middleware');
 
 const root = path.join(__dirname, '..');
 
-function createApp(db, { sessionSecret }) {
+function createApp(db, { sessionSecret, uploadsDir = path.join(root, 'uploads') }) {
   const app = express();
   const production = process.env.NODE_ENV === 'production';
   if (production) app.set('trust proxy', 1); // за прокси хостинга, иначе secure-cookie не выдаётся
@@ -20,6 +21,8 @@ function createApp(db, { sessionSecret }) {
   // Pico.css отдаём прямо из пакета, без CDN и копирования
   app.use('/vendor/pico', express.static(path.dirname(require.resolve('@picocss/pico/css/pico.min.css'))));
   app.use('/api/health', healthRouter);
+  // открыты только превью; сами модели отдаются через проверку прав
+  app.use('/previews', express.static(path.join(uploadsDir, 'previews')));
 
   app.use(express.urlencoded({ extended: false }));
   app.use(cookieSession({
@@ -34,6 +37,7 @@ function createApp(db, { sessionSecret }) {
 
   app.use('/', catalogRouter(db));
   app.use('/', authRouter(db));
+  app.use('/', uploadRouter(db, uploadsDir));
 
   app.use((req, res) => {
     res.status(404).render('error', { title: 'Не найдено', message: 'Такой страницы нет.' });
