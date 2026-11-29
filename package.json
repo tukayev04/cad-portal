@@ -1,0 +1,23 @@
+{
+  "name": "cad-portal",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Каталог CAD-файлов с 3D-просмотром в браузере",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@picocss/pico": "^2.1.1",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2"
+  }
+}

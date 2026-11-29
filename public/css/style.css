@@ -1,0 +1,4 @@
+/* Свои стили поверх Pico.css (до 150 строк) */
+:root {
+  --pico-border-radius: 8px;
+}
