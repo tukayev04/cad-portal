@@ -1,19 +1,51 @@
 const path = require('node:path');
 const express = require('express');
+const cookieSession = require('cookie-session');
 const indexRouter = require('./routes');
 const healthRouter = require('./routes/health');
+const authRouter = require('./routes/auth');
+const { loadUser } = require('./routes/middleware');
 
 const root = path.join(__dirname, '..');
-const app = express();
 
-app.set('view engine', 'ejs');
-app.set('views', path.join(root, 'views'));
+function createApp(db, { sessionSecret }) {
+  const app = express();
+  const production = process.env.NODE_ENV === 'production';
+  if (production) app.set('trust proxy', 1); // за прокси хостинга, иначе secure-cookie не выдаётся
 
-app.use(express.static(path.join(root, 'public')));
-// Pico.css отдаём прямо из пакета, без CDN и копирования
-app.use('/vendor/pico', express.static(path.dirname(require.resolve('@picocss/pico/css/pico.min.css'))));
+  app.set('view engine', 'ejs');
+  app.set('views', path.join(root, 'views'));
 
-app.use('/', indexRouter);
-app.use('/api/health', healthRouter);
+  app.use(express.static(path.join(root, 'public')));
+  // Pico.css отдаём прямо из пакета, без CDN и копирования
+  app.use('/vendor/pico', express.static(path.dirname(require.resolve('@picocss/pico/css/pico.min.css'))));
+  app.use('/api/health', healthRouter);
 
-module.exports = app;
+  app.use(express.urlencoded({ extended: false }));
+  app.use(cookieSession({
+    name: 'session',
+    secret: sessionSecret,
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+    httpOnly: true,
+    sameSite: 'lax', // чужой сайт не отправит наши POST-формы с этой cookie
+    secure: production,
+  }));
+  app.use(loadUser(db));
+
+  app.use('/', indexRouter);
+  app.use('/', authRouter(db));
+
+  app.use((req, res) => {
+    res.status(404).render('error', { title: 'Не найдено', message: 'Такой страницы нет.' });
+  });
+  app.use((err, req, res, next) => {
+    if (res.headersSent) return next(err);
+    const status = err.status || 500;
+    if (status >= 500) console.error(err);
+    res.status(status).render('error', { title: 'Ошибка', message: 'Что-то пошло не так. Попробуйте ещё раз.' });
+  });
+
+  return app;
+}
+
+module.exports = { createApp };

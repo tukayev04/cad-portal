@@ -1,3 +1,7 @@
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+const bcrypt = require('bcrypt');
 const { openDb } = require('./index');
 const { migrate } = require('./migrate');
 
@@ -23,16 +27,32 @@ const models = [
   ['Подставка для телефона', 'decor', 'stl', 0],
 ];
 
+const passwordsFile = path.join(__dirname, '..', '..', 'local-passwords.txt');
+
+// Пароль демо-аккаунта: из DEMO_PASSWORD, иначе случайный и записывается в локальный файл
+function demoHash(password) {
+  let value = password;
+  if (!value) {
+    value = crypto.randomBytes(9).toString('base64url');
+    fs.appendFileSync(passwordsFile, `Демо-аккаунт: demo@example.com
+Пароль: ${value}
+`);
+  }
+  return bcrypt.hashSync(value, 10);
+}
+
 // Заполняет только пустую БД, повторный запуск ничего не дублирует
-function seed(db) {
+function seed(db, { demoPassword = process.env.DEMO_PASSWORD } = {}) {
+  // демо-пользователь из ранней версии сидов был без пароля
+  const old = db.prepare("SELECT id FROM users WHERE email = 'demo@example.com' AND password_hash = '!'").get();
+  if (old) db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(demoHash(demoPassword), old.id);
   if (db.prepare('SELECT 1 FROM users LIMIT 1').get()) return false;
 
   // транзакция: при ошибке не останется половины данных
   db.transaction(() => {
-    // '!' не является bcrypt-хешем, поэтому войти под этим пользователем нельзя
     const userId = db
       .prepare('INSERT INTO users (email, username, password_hash) VALUES (?, ?, ?)')
-      .run('demo@example.com', 'demo', '!').lastInsertRowid;
+      .run('demo@example.com', 'demo', demoHash(demoPassword)).lastInsertRowid;
     db.prepare('INSERT INTO points_tx (user_id, amount, reason) VALUES (?, ?, ?)')
       .run(userId, 100, 'signup');
 

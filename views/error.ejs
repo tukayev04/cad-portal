@@ -1,0 +1,5 @@
+<%- include('partials/head', { user: typeof user === 'undefined' ? null : user }) %>
+<h1><%= title %></h1>
+<p><%= message %></p>
+<p><a href="/">Вернуться в каталог</a></p>
+<%- include('partials/foot') %>

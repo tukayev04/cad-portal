@@ -7,7 +7,7 @@ const { seed } = require('../src/db/seed');
 function freshDb() {
   const db = openDb(':memory:');
   migrate(db);
-  seed(db);
+  seed(db, { demoPassword: 'test-pass-123' });
   return db;
 }
 
@@ -16,7 +16,7 @@ const count = (db, table) => db.prepare(`SELECT COUNT(*) FROM ${table}`).pluck()
 test('повторные миграция и сиды ничего не дублируют', () => {
   const db = freshDb();
   assert.deepStrictEqual(migrate(db), []);
-  assert.strictEqual(seed(db), false);
+  assert.strictEqual(seed(db, { demoPassword: 'test-pass-123' }), false);
   assert.strictEqual(count(db, 'categories'), 5);
   assert.strictEqual(count(db, 'models'), 10);
   assert.strictEqual(count(db, 'users'), 1);

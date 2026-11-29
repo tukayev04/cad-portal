@@ -5,3 +5,4 @@ dist/
 *.db
 .claude/settings.local.json
 data/
+local-passwords.txt

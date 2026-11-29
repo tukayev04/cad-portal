@@ -1,0 +1,12 @@
+<%- include('partials/head') %>
+<article class="narrow">
+  <h1>Регистрация</h1>
+  <% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
+  <form method="post" action="/register">
+    <label>Email <input type="email" name="email" value="<%= values.email || '' %>" required></label>
+    <label>Имя <input name="username" value="<%= values.username || '' %>" minlength="2" maxlength="40" required></label>
+    <label>Пароль <input type="password" name="password" minlength="8" autocomplete="new-password" required></label>
+    <button>Создать аккаунт</button>
+  </form>
+</article>
+<%- include('partials/foot') %>

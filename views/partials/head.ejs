@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> — CAD-каталог</title>
+  <link rel="stylesheet" href="/vendor/pico/pico.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="container">
+    <nav>
+      <ul><li><a href="/"><strong>CAD-каталог</strong></a></li></ul>
+      <ul>
+        <% if (user) { %>
+          <li><%= user.username %> · <%= user.points %> б.</li>
+          <li><form method="post" action="/logout" class="inline"><button class="secondary outline">Выйти</button></form></li>
+        <% } else { %>
+          <li><a href="/login">Вход</a></li>
+          <li><a href="/register">Регистрация</a></li>
+        <% } %>
+      </ul>
+    </nav>
+  </header>
+  <main class="container">

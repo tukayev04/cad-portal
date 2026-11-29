@@ -1,0 +1,11 @@
+<%- include('partials/head') %>
+<article class="narrow">
+  <h1>Вход</h1>
+  <% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
+  <form method="post" action="/login">
+    <label>Email <input type="email" name="email" value="<%= values.email || '' %>" required></label>
+    <label>Пароль <input type="password" name="password" autocomplete="current-password" required></label>
+    <button>Войти</button>
+  </form>
+</article>
+<%- include('partials/foot') %>
