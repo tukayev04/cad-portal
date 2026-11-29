@@ -1,7 +1,7 @@
 const { Router } = require('express');
 const catalog = require('../services/catalogService');
 
-module.exports = function catalogRouter(db) {
+module.exports = function catalogRouter(db, uploadsDir) {
   const router = Router();
 
   router.get('/', (req, res) => {
@@ -32,7 +32,17 @@ module.exports = function catalogRouter(db) {
   router.get('/models/:id', (req, res, next) => {
     const model = catalog.getModel(db, Number(req.params.id));
     if (!model) return next(); // дальше сработает страница 404
-    res.render('model', { title: model.title, model });
+    res.render('model', { title: model.title, model, canView: catalog.canAccess(db, req.user, model) });
+  });
+
+  router.get('/models/:id/file', (req, res, next) => {
+    const model = catalog.getModel(db, Number(req.params.id));
+    if (!model) return next();
+    if (!catalog.canAccess(db, req.user, model)) return res.sendStatus(403);
+    res.type('application/octet-stream');
+    res.sendFile(model.file_path, { root: uploadsDir }, (err) => {
+      if (err && !res.headersSent) next(); // файла нет на диске
+    });
   });
 
   return router;

@@ -10,6 +10,7 @@ const { loadUser } = require('./routes/middleware');
 const root = path.join(__dirname, '..');
 
 function createApp(db, { sessionSecret, uploadsDir = path.join(root, 'uploads') }) {
+  uploadsDir = path.resolve(uploadsDir); // sendFile нужен абсолютный путь
   const app = express();
   const production = process.env.NODE_ENV === 'production';
   if (production) app.set('trust proxy', 1); // за прокси хостинга, иначе secure-cookie не выдаётся
@@ -20,6 +21,9 @@ function createApp(db, { sessionSecret, uploadsDir = path.join(root, 'uploads') 
   app.use(express.static(path.join(root, 'public')));
   // Pico.css отдаём прямо из пакета, без CDN и копирования
   app.use('/vendor/pico', express.static(path.dirname(require.resolve('@picocss/pico/css/pico.min.css'))));
+  // библиотеки 3D тоже из пакетов
+  app.use('/vendor/three', express.static(path.join(path.dirname(require.resolve('three')), '..')));
+  app.use('/vendor/occt', express.static(path.dirname(require.resolve('occt-import-js'))));
   app.use('/api/health', healthRouter);
   // открыты только превью; сами модели отдаются через проверку прав
   app.use('/previews', express.static(path.join(uploadsDir, 'previews')));
@@ -35,7 +39,7 @@ function createApp(db, { sessionSecret, uploadsDir = path.join(root, 'uploads') 
   }));
   app.use(loadUser(db));
 
-  app.use('/', catalogRouter(db));
+  app.use('/', catalogRouter(db, uploadsDir));
   app.use('/', authRouter(db));
   app.use('/', uploadRouter(db, uploadsDir));
 

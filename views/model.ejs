@@ -1,6 +1,13 @@
 <%- include('partials/head') %>
 <h1><%= model.title %></h1>
-<%- include('partials/preview', { model }) %>
+<% if (canView) { %>
+  <div id="viewer" class="viewer" data-url="/models/<%= model.id %>/file" data-format="<%= model.format %>"></div>
+  <script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/examples/jsm/"}}</script>
+  <script type="module" src="/js/model-page.js"></script>
+<% } else { %>
+  <%- include('partials/preview', { model }) %>
+  <p>3D-просмотр платной модели откроется после покупки.</p>
+<% } %>
 <p><mark><%= model.format.toUpperCase() %></mark> · <%= model.category %> · автор <%= model.author %> · <%- include('partials/price', { price: model.price }) %></p>
 <p><%= model.description || 'Описание не добавлено.' %></p>
 <%- include('partials/foot') %>

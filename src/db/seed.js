@@ -4,6 +4,7 @@ const path = require('node:path');
 const bcrypt = require('bcrypt');
 const { openDb } = require('./index');
 const { migrate } = require('./migrate');
+const { writeSampleFiles } = require('./sampleModels');
 
 const categories = [
   ['Шестерни и передачи', 'gears'],
@@ -34,7 +35,7 @@ function demoHash(password) {
   let value = password;
   if (!value) {
     value = crypto.randomBytes(9).toString('base64url');
-    fs.appendFileSync(passwordsFile, `Демо-аккаунт: demo@example.com
+    fs.writeFileSync(passwordsFile,`Демо-аккаунт: demo@example.com
 Пароль: ${value}
 `);
   }
@@ -66,8 +67,8 @@ function seed(db, { demoPassword = process.env.DEMO_PASSWORD } = {}) {
       (user_id, category_id, title, format, price, file_path)
       VALUES (?, ?, ?, ?, ?, ?)`);
     models.forEach(([title, slug, format, price], i) => {
-      // самих файлов пока нет, путь — заглушка
-      addModel.run(userId, categoryIds[slug], title, format, price, `uploads/seed/${i + 1}.${format}`);
+      // путь внутри папки uploads; сам файл создаёт writeSampleFiles
+      addModel.run(userId, categoryIds[slug], title, format, price, `seed/${i + 1}.${format}`);
     });
   })();
   return true;
@@ -77,6 +78,7 @@ if (require.main === module) {
   const db = openDb();
   migrate(db);
   console.log(seed(db) ? 'Сиды добавлены' : 'В БД уже есть данные, сиды пропущены');
+  writeSampleFiles(db, path.resolve(process.env.UPLOADS_DIR || path.join(__dirname, '..', '..', 'uploads')));
   db.close();
 }
 

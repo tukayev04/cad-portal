@@ -63,4 +63,12 @@ function listCategories(db) {
   return db.prepare('SELECT id, name, slug FROM categories ORDER BY name').all();
 }
 
-module.exports = { parseFilters, listModels, getModel, listCategories, FORMATS, PAGE_SIZE };
+// Файл (а значит и 3D-просмотр) открыт для бесплатных моделей, автора и купивших
+function canAccess(db, user, model) {
+  if (model.price === 0) return true;
+  if (!user) return false;
+  if (user.id === model.user_id) return true;
+  return Boolean(db.prepare('SELECT 1 FROM downloads WHERE user_id = ? AND model_id = ?').get(user.id, model.id));
+}
+
+module.exports = { parseFilters, listModels, getModel, listCategories, canAccess, FORMATS, PAGE_SIZE };

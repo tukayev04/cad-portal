@@ -21,7 +21,9 @@
     "cookie-session": "^2.1.1",
     "ejs": "^7.0.2",
     "express": "^5.3.0",
-    "multer": "^2.5.0"
+    "multer": "^2.5.0",
+    "occt-import-js": "^0.0.23",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "supertest": "^7.3.2"
